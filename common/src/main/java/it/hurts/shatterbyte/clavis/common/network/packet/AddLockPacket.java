@@ -4,22 +4,18 @@ import dev.architectury.networking.NetworkManager;
 import it.hurts.shatterbyte.clavis.common.Clavis;
 import it.hurts.shatterbyte.clavis.common.client.render.LockWorldRenderer;
 import it.hurts.shatterbyte.clavis.common.data.Lock;
-import it.hurts.octostudios.octolib.module.network.Packet;
+import it.hurts.shatterbyte.clavis.common.octolib.module.network.Packet;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 
 public class AddLockPacket extends Packet {
-    public static final Type<AddLockPacket> TYPE =
-            Packet.createType(Clavis.MOD_ID, "add_lock");
-    public static final StreamCodec<RegistryFriendlyByteBuf, AddLockPacket> STREAM_CODEC =
-            Packet.createCodec(AddLockPacket::write, AddLockPacket::new);
+    public static final ResourceLocation ID = Packet.createId(Clavis.MOD_ID, "add_lock");
 
     Lock lock;
 
-    public AddLockPacket(RegistryFriendlyByteBuf buf) {
+    public AddLockPacket(FriendlyByteBuf buf) {
         this.lock = buf.readJsonWithCodec(Lock.CODEC);
     }
 
@@ -27,7 +23,8 @@ public class AddLockPacket extends Packet {
         this.lock = lock;
     }
 
-    public void write(RegistryFriendlyByteBuf buf) {
+    @Override
+    public void write(FriendlyByteBuf buf) {
         buf.writeJsonWithCodec(Lock.CODEC, this.lock);
     }
 
@@ -38,7 +35,7 @@ public class AddLockPacket extends Packet {
     }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public ResourceLocation getId() {
+        return ID;
     }
 }

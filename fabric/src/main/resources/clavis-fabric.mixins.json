@@ -2,11 +2,13 @@
   "required": true,
   "minVersion": "0.8",
   "package": "it.hurts.shatterbyte.clavis.fabric.mixin",
-  "compatibilityLevel": "JAVA_8",
+  "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "FabricLootTableAccessor",
+    "LevelChunkMixin",
+    "LootrTileTickerMixin"
   ],
-  "client": [
-  ],
+  "client": [],
   "injectors": {
     "defaultRequire": 1
   }

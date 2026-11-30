@@ -17,7 +17,7 @@ public final class ClavisFabricClient implements ClientModInitializer {
                 context.camera(),
                 context.projectionMatrix(),
                 context.matrixStack(),
-                context.tickCounter(),
+                context.tickDelta(),
                 context.consumers(),
                 context.world(),
                 context.frustum()

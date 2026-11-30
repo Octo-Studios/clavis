@@ -58,7 +58,7 @@ public class EndRules {
                         return;
                     }
                     Collections.shuffle(meteors, mirror.getRandom());
-                    meteors.getFirst().makeItHot();
+                    meteors.get(0).makeItHot();
                 }
             });
 }

@@ -4,7 +4,6 @@ import it.hurts.octostudios.octolib.OctoLib;
 import it.hurts.shatterbyte.clavis.common.Clavis;
 import lombok.Getter;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 
 import java.io.IOException;
@@ -29,7 +28,7 @@ public class UnlockDataStorage {
         Path file = worldFolder.resolve(FILE_NAME);
         if (Files.exists(file)) {
             try (InputStream is = Files.newInputStream(file)) {
-                CompoundTag tag = NbtIo.readCompressed(is, NbtAccounter.unlimitedHeap());
+                CompoundTag tag = NbtIo.readCompressed(is);
                 data = UnlockData.fromNbt(tag);
             } catch (IOException e) {
                 OctoLib.LOGGER.warn("Unlock data is corrupted, creating new...");

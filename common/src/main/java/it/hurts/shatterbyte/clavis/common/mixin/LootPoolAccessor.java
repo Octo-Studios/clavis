@@ -8,23 +8,20 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-import java.util.List;
-
+/**
+ * Fields that are identical on vanilla (Fabric) and Forge in 1.20.1.
+ * The constructor differs per platform (Forge adds a pool name), see each platform's PlatformLootImpl.
+ */
 @Mixin(LootPool.class)
 public interface LootPoolAccessor {
-//    @Invoker("<init>")
-//    static LootPool init(List<LootPoolEntryContainer> entries, List<LootItemCondition> conditions, List<LootItemFunction> functions, NumberProvider rolls, NumberProvider bonusRolls) {
-//        return null;
-//    }
-
     @Accessor("functions")
-    List<LootItemFunction> clavis$getFunctions();
+    LootItemFunction[] clavis$getFunctions();
 
     @Accessor("entries")
-    List<LootPoolEntryContainer> clavis$getEntries();
+    LootPoolEntryContainer[] clavis$getEntries();
 
     @Accessor("conditions")
-    List<LootItemCondition> clavis$getConditions();
+    LootItemCondition[] clavis$getConditions();
 
     @Accessor("rolls")
     NumberProvider clavis$getRolls();

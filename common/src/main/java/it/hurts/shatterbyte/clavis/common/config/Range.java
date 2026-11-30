@@ -1,6 +1,6 @@
 package it.hurts.shatterbyte.clavis.common.config;
 
-import it.hurts.octostudios.octolib.module.config.annotation.Prop;
+import it.hurts.octostudios.octolib.modules.config.annotations.Prop;
 import lombok.Data;
 
 @Data

@@ -3,7 +3,7 @@ package it.hurts.shatterbyte.clavis.common;
 import dev.architectury.event.events.common.*;
 import dev.architectury.platform.Platform;
 import dev.architectury.utils.Env;
-import it.hurts.octostudios.octolib.module.config.ConfigManager;
+import it.hurts.octostudios.octolib.modules.config.ConfigManager;
 import it.hurts.shatterbyte.clavis.common.client.FallbackCursorMover;
 import it.hurts.shatterbyte.clavis.common.client.NativeCursorMover;
 import it.hurts.shatterbyte.clavis.common.client.WaylandCursorMover;
@@ -57,6 +57,6 @@ public class Clavis {
     }
 
     public static ResourceLocation path(String namespace, String path) {
-        return ResourceLocation.fromNamespaceAndPath(namespace, path);
+        return new ResourceLocation(namespace, path);
     }
 }

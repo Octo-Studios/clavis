@@ -7,7 +7,6 @@ import it.hurts.shatterbyte.clavis.common.client.screen.widget.magma.MagmaWheelW
 import it.hurts.shatterbyte.clavis.common.client.screen.widget.mirror.MirrorWidget;
 import lombok.Getter;
 import net.minecraft.resources.ResourceLocation;
-import org.apache.logging.log4j.util.Cast;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -63,11 +62,17 @@ public class Rule<T extends AbstractMinigameWidget<?>> {
     public static <W extends AbstractMinigameWidget<?>> Collection<Rule<W>> getRegisteredRules(Class<W> clazz) {
         ResourceLocation minigameType = ClientMinigameTypeRegistry.getId(clazz);
 
-        return Cast.cast(REGISTRY.get(minigameType).values());
+        return uncheckedCast(REGISTRY.get(minigameType).values());
     }
 
     public static <W extends AbstractMinigameWidget<?>> Rule<W> getRegisteredRule(ResourceLocation id) {
-        return Cast.cast(REGISTRY.get(id));
+        return uncheckedCast(REGISTRY.get(id));
+    }
+
+    // Replacement for log4j's Cast.cast, which isn't available on 1.20.1
+    @SuppressWarnings("unchecked")
+    private static <T> T uncheckedCast(Object object) {
+        return (T) object;
     }
 
     public static void registerAll() {

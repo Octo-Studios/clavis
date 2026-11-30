@@ -1,7 +1,7 @@
 package it.hurts.shatterbyte.clavis.common.client.screen.widget;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import it.hurts.octostudios.octolib.util.RenderUtils;
+import it.hurts.shatterbyte.clavis.common.octolib.util.RenderUtils;
 import it.hurts.shatterbyte.clavis.common.Clavis;
 import it.hurts.shatterbyte.clavis.common.client.screen.LockpickingScreen;
 import it.hurts.shatterbyte.clavis.common.minigame.rule.Rule;
@@ -45,9 +45,9 @@ public class RuleWidget extends AbstractWidget {
         this.description = Minecraft.getInstance().font.split(description, Math.round(152/0.75f));
 
         int lines = this.description.size();
-        this.setHeight(Math.max(32, 22+lines*8));
+        this.height = Math.max(32, 22+lines*8);
 
-        this.icon = ResourceLocation.fromNamespaceAndPath(rule.getId().getNamespace(), "textures/icon/rule/"+minigameType.getPath()+"/"+rule.getId().getPath()+".png");
+        this.icon = new ResourceLocation(rule.getId().getNamespace(), "textures/icon/rule/"+minigameType.getPath()+"/"+rule.getId().getPath()+".png");
     }
 
     @Override

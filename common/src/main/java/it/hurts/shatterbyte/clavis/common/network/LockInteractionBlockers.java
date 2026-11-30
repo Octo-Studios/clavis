@@ -1,7 +1,7 @@
 package it.hurts.shatterbyte.clavis.common.network;
 
 import dev.architectury.event.EventResult;
-import dev.architectury.networking.NetworkManager;
+import it.hurts.shatterbyte.clavis.common.octolib.module.network.Packet;
 import dev.architectury.utils.value.IntValue;
 import it.hurts.shatterbyte.clavis.common.LockManager;
 import it.hurts.shatterbyte.clavis.common.network.packet.CheckIfLockedPacket;
@@ -54,7 +54,7 @@ public class LockInteractionBlockers {
         }
 
         if (player.level().isClientSide()) {
-            NetworkManager.sendToServer(new CheckIfLockedPacket(pos, interactionHand));
+            Packet.sendToServer(new CheckIfLockedPacket(pos, interactionHand));
         }
 
         return cancelInteraction(player, interactionHand, pos, direction);

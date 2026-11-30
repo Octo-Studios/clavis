@@ -31,11 +31,11 @@ public class OverworldRules {
                         gear
                 );
                 gear.children().add(parent);
-                ((FakePinWidget) parent.children().getFirst()).moveToRandomPosition(gear);
+                ((FakePinWidget) parent.children().get(0)).moveToRandomPosition(gear);
             })
             .withOnClick((gear, activated) -> {
                 gear.children().forEach(rotating -> {
-                    if (!(rotating.children().getFirst() instanceof FakePinWidget fake)) {
+                    if (!(rotating.children().get(0) instanceof FakePinWidget fake)) {
                         return;
                     }
 
@@ -45,7 +45,7 @@ public class OverworldRules {
             .withEveryTick((gear, tickCount) -> {
                 AtomicInteger index = new AtomicInteger(0);
                 gear.children().forEach(rotating -> {
-                    if (!(rotating.children().getFirst() instanceof FakePinWidget fake)) {
+                    if (!(rotating.children().get(0) instanceof FakePinWidget fake)) {
                         return;
                     }
 

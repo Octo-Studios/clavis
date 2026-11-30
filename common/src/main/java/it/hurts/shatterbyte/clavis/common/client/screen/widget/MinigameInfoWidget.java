@@ -54,7 +54,7 @@ public class MinigameInfoWidget extends AbstractWidget {
         long tickCount = game.getTickCount();
         float lootQuality = game.getLootQuality();
 
-        float mouseHovered = Math.clamp((float) (mouseX - this.getX()) / this.getWidth(), 0f, 1f);
+        float mouseHovered = Mth.clamp((float) (mouseX - this.getX()) / this.getWidth(), 0f, 1f);
         boolean difficultyHovered = isHovered() && mouseHovered < 0.33f;
         boolean timeHovered = isHovered() && mouseHovered >= 0.33f && mouseHovered < 0.66f;
         boolean qualityHovered = isHovered() && mouseHovered >= 0.66f;

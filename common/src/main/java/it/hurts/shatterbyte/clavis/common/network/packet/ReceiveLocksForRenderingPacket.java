@@ -4,24 +4,20 @@ import dev.architectury.networking.NetworkManager;
 import it.hurts.shatterbyte.clavis.common.Clavis;
 import it.hurts.shatterbyte.clavis.common.client.render.LockWorldRenderer;
 import it.hurts.shatterbyte.clavis.common.data.Lock;
-import it.hurts.octostudios.octolib.module.network.Packet;
+import it.hurts.shatterbyte.clavis.common.octolib.module.network.Packet;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
 
 public class ReceiveLocksForRenderingPacket extends Packet {
-    public static final Type<ReceiveLocksForRenderingPacket> TYPE =
-            Packet.createType(Clavis.MOD_ID, "receive_locks");
-    public static final StreamCodec<RegistryFriendlyByteBuf, ReceiveLocksForRenderingPacket> STREAM_CODEC =
-            Packet.createCodec(ReceiveLocksForRenderingPacket::write, ReceiveLocksForRenderingPacket::new);
+    public static final ResourceLocation ID = Packet.createId(Clavis.MOD_ID, "receive_locks");
 
     List<Lock> locks;
 
-    public ReceiveLocksForRenderingPacket(RegistryFriendlyByteBuf buf) {
+    public ReceiveLocksForRenderingPacket(FriendlyByteBuf buf) {
         this.locks = buf.readJsonWithCodec(Lock.CODEC.listOf());
     }
 
@@ -29,7 +25,8 @@ public class ReceiveLocksForRenderingPacket extends Packet {
         this.locks = locks;
     }
 
-    public void write(RegistryFriendlyByteBuf buf) {
+    @Override
+    public void write(FriendlyByteBuf buf) {
         buf.writeJsonWithCodec(Lock.CODEC.listOf(), locks);
     }
 
@@ -40,7 +37,7 @@ public class ReceiveLocksForRenderingPacket extends Packet {
     }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public ResourceLocation getId() {
+        return ID;
     }
 }

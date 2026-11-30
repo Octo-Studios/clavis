@@ -1,10 +1,10 @@
 package it.hurts.shatterbyte.clavis.common.client.screen.widget.gear;
 
 import it.hurts.shatterbyte.clavis.common.Clavis;
-import it.hurts.octostudios.octolib.client.animation.Tween;
-import it.hurts.octostudios.octolib.client.animation.easing.EaseType;
-import it.hurts.octostudios.octolib.client.animation.easing.TransitionType;
-import it.hurts.octostudios.octolib.client.screen.widget.Child;
+import it.hurts.shatterbyte.clavis.common.octolib.client.animation.Tween;
+import it.hurts.shatterbyte.clavis.common.octolib.client.animation.easing.EaseType;
+import it.hurts.shatterbyte.clavis.common.octolib.client.animation.easing.TransitionType;
+import it.hurts.shatterbyte.clavis.common.octolib.client.screen.widget.Child;
 import it.hurts.shatterbyte.clavis.common.client.screen.widget.RotatingParent;
 import lombok.Setter;
 import net.minecraft.client.gui.GuiGraphics;
@@ -15,8 +15,8 @@ import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
 public class LockPinWidget extends AbstractWidget implements Child<RotatingParent> {
-    public static final ResourceLocation ACTIVE = ResourceLocation.fromNamespaceAndPath(Clavis.MOD_ID, "textures/minigame/gear/pin_active.png");
-    public static final ResourceLocation INACTIVE = ResourceLocation.fromNamespaceAndPath(Clavis.MOD_ID, "textures/minigame/gear/pin_inactive.png");
+    public static final ResourceLocation ACTIVE = new ResourceLocation(Clavis.MOD_ID, "textures/minigame/gear/pin_active.png");
+    public static final ResourceLocation INACTIVE = new ResourceLocation(Clavis.MOD_ID, "textures/minigame/gear/pin_inactive.png");
 
     RotatingParent parent;
     public boolean active;

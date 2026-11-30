@@ -1,11 +1,11 @@
 package it.hurts.shatterbyte.clavis.common.client.screen;
 
 import com.google.common.collect.Lists;
-import dev.architectury.networking.NetworkManager;
+import it.hurts.shatterbyte.clavis.common.octolib.module.network.Packet;
 import dev.architectury.platform.Platform;
-import it.hurts.octostudios.octolib.client.animation.Tween;
-import it.hurts.octostudios.octolib.client.particle.UIParticle;
-import it.hurts.octostudios.octolib.util.RenderUtils;
+import it.hurts.shatterbyte.clavis.common.octolib.client.animation.Tween;
+import it.hurts.shatterbyte.clavis.common.octolib.client.particle.UIParticle;
+import it.hurts.shatterbyte.clavis.common.octolib.util.RenderUtils;
 import it.hurts.shatterbyte.clavis.common.Clavis;
 import it.hurts.shatterbyte.clavis.common.ClavisClient;
 import it.hurts.shatterbyte.clavis.common.client.particle.HalfHeartUIParticle;
@@ -89,7 +89,7 @@ public class LockpickingScreen<T extends AbstractMinigameWidget<?>> extends Scre
 
     public void finish(boolean hasLostTheGame) {
         ClavisClient.SCREEN_CACHE.remove(lock);
-        NetworkManager.sendToServer(new FinishLockpickingPacket(blockPos, lock, this.game.getLootQuality(), hasLostTheGame));
+        Packet.sendToServer(new FinishLockpickingPacket(blockPos, lock, this.game.getLootQuality(), hasLostTheGame));
         Minecraft.getInstance().setScreen(null);
     }
 
@@ -139,11 +139,6 @@ public class LockpickingScreen<T extends AbstractMinigameWidget<?>> extends Scre
         this.addRenderableWidget(this.minigameWidget);
     }
 
-    @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderTransparentBackground(guiGraphics);
-    }
-
     public void animateHeart() {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_CLUSTER_BREAK, 1.5f, 0.8f));
 
@@ -168,6 +163,8 @@ public class LockpickingScreen<T extends AbstractMinigameWidget<?>> extends Scre
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        // 1.20.1 doesn't render the background automatically; in-world this is the translucent overlay
+        this.renderBackground(guiGraphics);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
 
         guiGraphics.pose().pushPose();

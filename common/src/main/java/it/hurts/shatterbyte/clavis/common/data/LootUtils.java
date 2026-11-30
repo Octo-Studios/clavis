@@ -1,48 +1,38 @@
 package it.hurts.shatterbyte.clavis.common.data;
 
-import dev.architectury.platform.Platform;
 import it.hurts.shatterbyte.clavis.PlatformLoot;
 import it.hurts.shatterbyte.clavis.common.Clavis;
 import it.hurts.shatterbyte.clavis.common.LockManager;
 import it.hurts.shatterbyte.clavis.common.LootrCompat;
-import it.hurts.shatterbyte.clavis.common.mixin.LootPoolAccessor;
 import it.hurts.shatterbyte.clavis.common.mixin.LootPoolSingletonContainerAccessor;
 import it.hurts.shatterbyte.clavis.common.mixin.LootTableAccessor;
+import it.hurts.shatterbyte.clavis.common.mixin.RandomizableContainerAccessor;
 import it.hurts.octostudios.octolib.OctoLib;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import lombok.SneakyThrows;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
-import net.minecraft.world.RandomizableContainer;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
-import net.minecraft.world.level.storage.loot.functions.ExplorationMapFunction;
-import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-import java.lang.reflect.Constructor;
 import java.util.*;
 import java.util.function.Function;
 
@@ -70,25 +60,53 @@ public class LootUtils {
         }
     }
 
-    public static double calculateDifficulty(ServerLevel level, BlockPos pos, RandomizableContainer container, int randomIterations, boolean debug, @Nullable CommandSourceStack source) {
+    /**
+     * The loot table of a container, taking Lootr's own storage into account.
+     */
+    @Nullable
+    public static ResourceLocation getLootTable(RandomizableContainerBlockEntity container) {
+        if (LootrCompat.COMPAT.isLootrBlockEntity(container)) {
+            return LootrCompat.COMPAT.getLootTable(container);
+        }
+
+        return ((RandomizableContainerAccessor) container).clavis$getLootTable();
+    }
+
+    /**
+     * The loot table seed of a container, taking Lootr's own storage into account.
+     */
+    public static long getLootTableSeed(RandomizableContainerBlockEntity container) {
+        if (LootrCompat.COMPAT.isLootrBlockEntity(container)) {
+            return LootrCompat.COMPAT.getLootSeed(container);
+        }
+
+        return ((RandomizableContainerAccessor) container).clavis$getLootTableSeed();
+    }
+
+    public static double calculateDifficulty(ServerLevel level, BlockPos pos, RandomizableContainerBlockEntity container, int randomIterations, boolean debug, @Nullable CommandSourceStack source) {
+        return calculateDifficulty(level, pos, getLootTable(container), getLootTableSeed(container), container.getContainerSize(), randomIterations, debug, source);
+    }
+
+    public static double calculateDifficulty(ServerLevel level, BlockPos pos, @Nullable ResourceLocation lootTableId, long lootTableSeed, int containerSize, int randomIterations, boolean debug, @Nullable CommandSourceStack source) {
         if (debug) {
             source.sendSystemMessage(Component.literal("CALCULATING..."));
         }
 
         double value = 0f;
         int totalIterations = 0;
-        Random random = new Random(container.getLootTableSeed());
+        Random random = new Random(lootTableSeed);
 
-        ResourceKey<LootTable> lootTableKey = container.getLootTable();
-        LootTable rawLootTable = getLootTableSafe(level, lootTableKey);
-        if (rawLootTable == null || lootTableKey == null) {
+        if (lootTableId == null) {
             return 0;
         }
 
-        LootTable noMapsTable = PlatformLoot.stripTreasureMaps(rawLootTable, lootTableKey.location());
-        LootTableAccessor accessor = (LootTableAccessor) noMapsTable;
+        LootTable rawLootTable = getLootTableSafe(level, lootTableId);
+        if (rawLootTable == null) {
+            return 0;
+        }
 
-        Optional<ResourceLocation> randomSequence = accessor.getRandomSequence();
+        LootTable noMapsTable = PlatformLoot.stripTreasureMaps(rawLootTable, lootTableId);
+        LootTableAccessor accessor = (LootTableAccessor) noMapsTable;
 
         //Player fakePlayer = PlatformLoot.getFakePlayer(level);
 
@@ -104,7 +122,7 @@ public class LootUtils {
                 source.sendSystemMessage(Component.literal("Iteration: "+totalIterations).withStyle(ChatFormatting.BOLD, ChatFormatting.BLUE));
             }
 
-            long currentSeed = totalIterations > 0 ? random.nextLong() : container.getLootTableSeed();
+            long currentSeed = totalIterations > 0 ? random.nextLong() : lootTableSeed;
 
             LootContext actualLootContext = makeCtx.apply(currentSeed);
             RandomSource randomSource = actualLootContext.getRandom();
@@ -115,7 +133,7 @@ public class LootUtils {
             } catch (NoSuchElementException e) {
                 OctoLib.LOGGER.error("Failed to calculate lock difficulty: {}", e.getMessage());
             }
-            actualItems.size(Math.min(actualItems.size(), container.getContainerSize()));
+            actualItems.size(Math.min(actualItems.size(), containerSize));
 
             double iterationValue = 0d;
             for (ItemStack stack : actualItems) {
@@ -153,9 +171,9 @@ public class LootUtils {
         double topValue = Clavis.CONFIG.getItemValueRange().getMax() - bottomOffset;
         double unclampedDifficulty = (value / topValue)
                 * Clavis.CONFIG.getGlobalDifficultyMultiplier()
-                * Clavis.CONFIG.getLootTableMultiplier().getOrDefault(lootTableKey.location().toString(), 1d);
+                * Clavis.CONFIG.getLootTableMultiplier().getOrDefault(lootTableId.toString(), 1d);
 
-        return Math.clamp(unclampedDifficulty, 0.01f, Clavis.CONFIG.getUpperDifficultyClamp());
+        return Mth.clamp(unclampedDifficulty, 0.01d, Clavis.CONFIG.getUpperDifficultyClamp());
     }
 
     private static final long SEED_STEP = 31571L;
@@ -164,11 +182,15 @@ public class LootUtils {
         LockManager.unlock(level, player, lock);
 
         // validate block entity and loot table
-        if (!(level.getBlockEntity(blockPos) instanceof RandomizableContainerBlockEntity randomizable && randomizable.getLootTable() != null)) {
+        if (!(level.getBlockEntity(blockPos) instanceof RandomizableContainerBlockEntity randomizable)) {
             return;
         }
 
-        ResourceKey<LootTable> resourceKey = randomizable.getLootTable();
+        ResourceLocation resourceKey = getLootTable(randomizable);
+        if (resourceKey == null) {
+            return;
+        }
+
         LootTable lootTable = getLootTableSafe(level, resourceKey);
         if (lootTable == null) {
             // either warn or return — original code assumes loot table exists
@@ -185,9 +207,9 @@ public class LootUtils {
         // prepare container (handle Lootr compatibility)
         boolean isLootr = LootrCompat.COMPAT.isLootrBlockEntity(randomizable);
         Container container = isLootr ? LootrCompat.COMPAT.getEmptyInventory(randomizable, player) : randomizable;
-        long lootTableSeed = isLootr ? player.getUUID().getLeastSignificantBits() + randomizable.getLootTableSeed() : randomizable.getLootTableSeed();
+        long lootTableSeed = isLootr ? player.getUUID().getLeastSignificantBits() + getLootTableSeed(randomizable) : getLootTableSeed(randomizable);
         if (!isLootr) {
-            randomizable.setLootTable(null);
+            ((RandomizableContainerAccessor) randomizable).clavis$setLootTable(null);
         }
 
         Function<Long, LootContext> makeCtx = createLootContextFactory(baseBuilder, accessor);
@@ -217,9 +239,10 @@ public class LootUtils {
         LootrCompat.COMPAT.performOpen(randomizable, player);
     }
 
-    private static LootTable getLootTableSafe(ServerLevel level, ResourceKey<LootTable> resourceKey) {
+    private static LootTable getLootTableSafe(ServerLevel level, ResourceLocation resourceKey) {
         try {
-            return level.getServer().reloadableRegistries().getLootTable(resourceKey);
+            LootTable lootTable = level.getServer().getLootData().getLootTable(resourceKey);
+            return lootTable == LootTable.EMPTY ? null : lootTable;
         } catch (Exception e) {
             OctoLib.LOGGER.warn("error loading loot table {}: {}", resourceKey, e.getMessage());
             return null;
@@ -264,7 +287,7 @@ public class LootUtils {
 
             boolean merged = false;
             for (ItemStack a : aggregated) {
-                if (ItemStack.isSameItemSameComponents(a, stack)) {
+                if (ItemStack.isSameItemSameTags(a, stack)) {
                     // combine counts
                     a.grow(stack.getCount());
                     merged = true;
@@ -300,7 +323,7 @@ public class LootUtils {
             if (availableSlots.isEmpty()) {
                 return;
             }
-            int slotIndex = availableSlots.removeLast();
+            int slotIndex = availableSlots.remove(availableSlots.size() - 1);
             if (itemStack.isEmpty()) {
                 container.setItem(slotIndex, ItemStack.EMPTY);
             } else {
@@ -312,7 +335,7 @@ public class LootUtils {
     public static boolean isTreasureMapEntry(LootPoolEntryContainer entry) {
         if (entry instanceof LootItem lootItem) {
             LootPoolSingletonContainerAccessor containerAccessor = (LootPoolSingletonContainerAccessor) lootItem;
-            return containerAccessor.getFunctions().stream().anyMatch(f -> {
+            return Arrays.stream(containerAccessor.getFunctions()).anyMatch(f -> {
                 //OctoLib.LOGGER.error(f.getClass().getSimpleName());
                 return f.getType().equals(LootItemFunctions.EXPLORATION_MAP) || f.getClass().getSimpleName().equals("ForgottenRuinsMapLootModifier");
             });

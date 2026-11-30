@@ -23,8 +23,8 @@ public class TooltipInfoData {
         summary.add(Component.empty().getVisualOrderText());
         summary.add(Component.translatable("ui.clavis.hold_shift").withStyle(ChatFormatting.ITALIC).getVisualOrderText());
         description = new ArrayList<>(font.split(Component.translatable("ui.clavis."+infoPath+".description"), maxLength));
-        description.addFirst(Component.empty().getVisualOrderText());
-        description.addFirst(title.getVisualOrderText());
+        description.add(0, Component.empty().getVisualOrderText());
+        description.add(0, title.getVisualOrderText());
 
         summaryLength = summary.stream().mapToInt(font::width).max().getAsInt();
         descriptionLength = description.stream().mapToInt(font::width).max().getAsInt();

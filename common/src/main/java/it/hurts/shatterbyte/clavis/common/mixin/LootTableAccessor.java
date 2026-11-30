@@ -6,29 +6,24 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
 import java.util.List;
-import java.util.Optional;
 
+/**
+ * Members that are identical on vanilla (Fabric) and Forge in 1.20.1.
+ * {@code pools} is an array on vanilla but a List on Forge, so it lives in a per-platform accessor.
+ */
 @Mixin(LootTable.class)
 public interface LootTableAccessor {
-//    @Invoker("<init>")
-//    static LootTable init(LootContextParamSet paramSet, Optional<ResourceLocation> randomSequence, List<LootPool> pools, List<LootItemFunction> functions) {
-//        return null;
-//    }
-
     @Accessor
-    Optional<ResourceLocation> getRandomSequence();
-
-    @Accessor
-    List<LootPool> getPools();
+    @Nullable ResourceLocation getRandomSequence();
 
     @Invoker("getRandomItems")
     ObjectArrayList<ItemStack> invokeGetRandomItems(LootContext context);
@@ -43,5 +38,5 @@ public interface LootTableAccessor {
     LootContextParamSet getParamSet();
 
     @Accessor
-    List<LootItemFunction> getFunctions();
+    LootItemFunction[] getFunctions();
 }

@@ -4,10 +4,9 @@ import dev.architectury.networking.NetworkManager;
 import it.hurts.shatterbyte.clavis.common.Clavis;
 import it.hurts.shatterbyte.clavis.common.LockManager;
 import it.hurts.shatterbyte.clavis.common.data.Lock;
-import it.hurts.octostudios.octolib.module.network.Packet;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import it.hurts.shatterbyte.clavis.common.octolib.module.network.Packet;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
@@ -15,14 +14,11 @@ import net.minecraft.world.level.ChunkPos;
 import java.util.List;
 
 public class LockRequestPacket extends Packet {
-    public static final Type<LockRequestPacket> TYPE =
-            Packet.createType(Clavis.MOD_ID, "request_locks");
-    public static final StreamCodec<RegistryFriendlyByteBuf, LockRequestPacket> STREAM_CODEC =
-            Packet.createCodec(LockRequestPacket::write, LockRequestPacket::new);
+    public static final ResourceLocation ID = Packet.createId(Clavis.MOD_ID, "request_locks");
 
     ChunkPos pos;
 
-    public LockRequestPacket(RegistryFriendlyByteBuf buf) {
+    public LockRequestPacket(FriendlyByteBuf buf) {
         this.pos = new ChunkPos(buf.readInt(), buf.readInt());
     }
 
@@ -30,7 +26,8 @@ public class LockRequestPacket extends Packet {
         this.pos = pos;
     }
 
-    public void write(RegistryFriendlyByteBuf buf) {
+    @Override
+    public void write(FriendlyByteBuf buf) {
         buf.writeInt(pos.x);
         buf.writeInt(pos.z);
     }
@@ -49,11 +46,11 @@ public class LockRequestPacket extends Packet {
             return;
         }
 
-        NetworkManager.sendToPlayer((ServerPlayer) packetContext.getPlayer(), new ReceiveLocksForRenderingPacket(locks));
+        Packet.sendToPlayer((ServerPlayer) packetContext.getPlayer(), new ReceiveLocksForRenderingPacket(locks));
     }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public ResourceLocation getId() {
+        return ID;
     }
 }

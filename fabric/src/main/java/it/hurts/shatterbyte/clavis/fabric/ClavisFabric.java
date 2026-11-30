@@ -10,6 +10,11 @@ public final class ClavisFabric implements ModInitializer {
     public void onInitialize() {
         Clavis.init();
 
-        ServerChunkEvents.CHUNK_GENERATE.register(ChunkListeners::onGenerate);
+        // Fabric API for 1.20.1 has no CHUNK_GENERATE, so newly generated chunks are flagged by LevelChunkMixin
+        ServerChunkEvents.CHUNK_LOAD.register((level, chunk) -> {
+            if (((NewChunkMarker) chunk).clavis$consumeNewChunk()) {
+                ChunkListeners.onGenerate(level, chunk);
+            }
+        });
     }
 }

@@ -1,7 +1,7 @@
 package it.hurts.shatterbyte.clavis.common.config;
 
-import it.hurts.octostudios.octolib.module.config.annotation.Prop;
-import it.hurts.octostudios.octolib.module.config.impl.OctoConfig;
+import it.hurts.octostudios.octolib.modules.config.annotations.Prop;
+import it.hurts.octostudios.octolib.modules.config.impl.OctoConfig;
 import lombok.Data;
 import net.minecraft.world.level.Level;
 
@@ -44,6 +44,16 @@ public class Config implements OctoConfig {
         put("#c:tools", 2d);
         put("#c:armors", 2d);
         put("#c:music_discs", 8d);
+        // Forge uses the "forge" namespace for common tags on 1.20.1
+        put("#forge:ingots", 5d);
+        put("#forge:gems", 8d);
+        put("#forge:storage_blocks", 16d);
+        put("#forge:ores", 4d);
+        put("#forge:raw_materials", 4d);
+        put("#forge:rods", 6d);
+        put("#forge:dusts", 1d);
+        put("#forge:tools", 2d);
+        put("#forge:armors", 2d);
     }};
 
     @Prop(comment = "Additional value multipliers. Added on top of item value")

@@ -3,10 +3,10 @@ package it.hurts.shatterbyte.clavis.common.client.screen.widget.mirror;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
-import it.hurts.octostudios.octolib.client.animation.Tween;
-import it.hurts.octostudios.octolib.client.animation.easing.EaseType;
-import it.hurts.octostudios.octolib.client.animation.easing.TransitionType;
-import it.hurts.octostudios.octolib.util.OctoColor;
+import it.hurts.shatterbyte.clavis.common.octolib.client.animation.Tween;
+import it.hurts.shatterbyte.clavis.common.octolib.client.animation.easing.EaseType;
+import it.hurts.shatterbyte.clavis.common.octolib.client.animation.easing.TransitionType;
+import it.hurts.shatterbyte.clavis.common.octolib.util.OctoColor;
 import it.hurts.shatterbyte.clavis.common.Clavis;
 import it.hurts.shatterbyte.clavis.common.client.particle.MouseTeleportUIParticle;
 import it.hurts.shatterbyte.clavis.common.client.particle.ShockwaveUIParticle;
@@ -67,7 +67,7 @@ public class MirrorWidget extends AbstractMinigameWidget<MeteorWidget> {
 
     @Override
     protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        float partial = Minecraft.getInstance().getFrameTime();
         Vector2d center = new Vector2d(this.getX()+this.width/2f, this.getY()+this.height/2f);
         double guiScale = Minecraft.getInstance().getWindow().getGuiScale();
         double i = Minecraft.getInstance().mouseHandler.xpos()/guiScale;

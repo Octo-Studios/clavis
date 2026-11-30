@@ -1,22 +1,11 @@
 package it.hurts.shatterbyte.clavis.common;
 
-import dev.architectury.platform.Platform;
-
-import java.lang.reflect.InvocationTargetException;
+import it.hurts.shatterbyte.clavis.PlatformLoot;
 
 public class LootrCompat {
-    public static LootrCompatProxy COMPAT;
+    public static LootrCompatProxy COMPAT = new DummyLootrCompat();
 
     public static void init() {
-        try {
-            if (Platform.getOptionalMod("lootr").isPresent()) {
-                COMPAT = (LootrCompatProxy) Class.forName("it.hurts.shatterbyte.clavis.common.ActualLootrCompat").getDeclaredConstructor().newInstance();
-            } else {
-                COMPAT = new DummyLootrCompat();
-            }
-        } catch (ClassNotFoundException | NoSuchMethodException | InstantiationException | IllegalAccessException |
-                 InvocationTargetException ignored) {
-
-        }
+        COMPAT = PlatformLoot.createLootrCompat();
     }
 }
