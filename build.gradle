@@ -18,10 +18,16 @@ allprojects {
             url = 'https://maven.parchmentmc.org'
         }
 
-        maven {
-            url = 'https://maven.blamejared.com'
-            content {
-                includeGroup 'noobanidus.mods.lootr'
+        // Lootr (Forge: noobanidus, Fabric: zestyblaze port) for 1.20.1 is pulled from Modrinth
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = "Modrinth"
+                    url = "https://api.modrinth.com/maven"
+                }
+            }
+            filter {
+                includeGroup "maven.modrinth"
             }
         }
     }
@@ -43,7 +49,7 @@ subprojects {
         }
         maven {
             name = "OctoStudios"
-            url = uri("https://maven.octo-studios.com/releases")
+            url = uri("https://maven.shatterbyte.com/releases")
         }
     }
 
@@ -56,7 +62,7 @@ subprojects {
 
         mappings loom.layered() {
             officialMojangMappings()
-            parchment("org.parchmentmc.data:parchment-1.21.1:2024.11.17@zip")
+            parchment("org.parchmentmc.data:parchment-1.20.1:$rootProject.parchment_version@zip")
         }
 
         compileOnly 'org.projectlombok:lombok:1.18.32'
@@ -67,6 +73,7 @@ subprojects {
 
         implementation 'org.jetbrains:annotations:20.1.0'
 
+        // Any jar dropped into <module>/libs is added as a (dev) mod dependency
         if (file("libs").isDirectory()) {
             file("libs").eachFile { file ->
                 def splitPos = file.name.lastIndexOf("-")
@@ -78,45 +85,30 @@ subprojects {
                     def modversion = file.name.substring(splitPos + 1, file.name.length() - 4)
                     def modreference = "lib:$modartifact:$modversion"
 
-                    if ("$project.name".equalsIgnoreCase("neoforge")) {
-                        dependencies {
-                            implementation (project.dependencies.create(modreference) {
-                                transitive = false
-                            })
-                        }
-                    } else if ("$project.name".equalsIgnoreCase("fabric")) {
-                        dependencies {
-                            modImplementation project.dependencies.create(modreference);
-                        }
-                    } else {
-                        dependencies {
-                            modImplementation project.dependencies.create(modreference);
-                        }
+                    dependencies {
+                        modImplementation project.dependencies.create(modreference)
                     }
-
                 }
             }
         } else file("libs").mkdir()
-
-        modCompileOnly "noobanidus.mods.lootr:lootr-common:1.21-1.10.35.96"
     }
 
     java {
         withSourcesJar()
 
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     tasks.withType(JavaCompile).configureEach {
-        it.options.release = 21
+        it.options.release = 17
     }
 
     publishing {
         repositories {
             maven {
                 name = "octo"
-                url = "https://maven.octo-studios.com/releases"
+                url = "https://maven.shatterbyte.com/releases"
                 credentials(PasswordCredentials)
                 authentication {
                     basic(BasicAuthentication)

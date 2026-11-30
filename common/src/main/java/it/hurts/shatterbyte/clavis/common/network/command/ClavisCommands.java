@@ -25,7 +25,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.RandomizableContainer;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.ArrayList;
@@ -43,13 +43,13 @@ public class ClavisCommands {
                                             BlockPos pos = context.getArgument("blockpos", WorldCoordinates.class).getBlockPos(context.getSource());
                                             int iterations = context.getArgument("iterations", Integer.class);
                                             BlockEntity blockEntity = level.getBlockEntity(pos);
-                                            if (!(blockEntity instanceof RandomizableContainer rbe)) {
+                                            if (!(blockEntity instanceof RandomizableContainerBlockEntity rbe)) {
                                                 context.getSource().sendFailure(Component.literal("Not a randomizable container!"));
                                                 return 1;
                                             }
 
                                             float difficulty = (float) LootUtils.calculateDifficulty(context.getSource().getLevel(), pos, rbe, iterations, true, context.getSource());
-                                            Component component = Component.literal("Difficulty: ").append(Component.literal(String.format("%.1f", difficulty * 100) + "%").withColor(LootUtils.getColorForDifficulty(difficulty)));
+                                            Component component = Component.literal("Difficulty: ").append(Component.literal(String.format("%.1f", difficulty * 100) + "%").withStyle(style -> style.withColor(LootUtils.getColorForDifficulty(difficulty))));
                                             context.getSource().sendSystemMessage(component);
                                             return Command.SINGLE_SUCCESS;
                                         })
@@ -127,7 +127,7 @@ public class ClavisCommands {
                                                 return 1;
                                             }
 
-                                            LockManager.removeLock(context.getSource().getLevel(), locks.getFirst());
+                                            LockManager.removeLock(context.getSource().getLevel(), locks.get(0));
                                             return Command.SINGLE_SUCCESS;
                                         })
                                 )
@@ -178,7 +178,7 @@ public class ClavisCommands {
                                                             context.getSource().getLevel(),
                                                             player,
                                                             pos,
-                                                            locks.getFirst(),
+                                                            locks.get(0),
                                                             context.getArgument("quality", Float.class)
                                                     );
 

@@ -5,31 +5,29 @@ import it.hurts.shatterbyte.clavis.common.data.ValueModifier;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.item.enchantment.Enchantment;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicReference;
 
 public class ValueModifierRegistry {
     public static final Map<ResourceLocation, ValueModifier> MODIFIERS = new HashMap<>();
 
     public static final ValueModifier ENCHANTMENT = createModifier(Clavis.path("enchantment"), itemStack -> {
-        ItemEnchantments enchantments = EnchantmentHelper.getEnchantmentsForCrafting(itemStack);
+        Map<Enchantment, Integer> enchantments = EnchantmentHelper.getEnchantments(itemStack);
         double perEnchantmentLevel = Clavis.CONFIG.getModifiers().getPerEnchantmentLevel();
 
         if (enchantments.isEmpty()) {
             return 1d;
         }
 
-        AtomicReference<Double> multiplier = new AtomicReference<>(1d);
+        double multiplier = 1d;
 
-        enchantments.keySet().forEach(enchantmentHolder -> {
-            int level = itemStack.getEnchantments().getLevel(enchantmentHolder);
-            multiplier.updateAndGet(v -> v + (level * perEnchantmentLevel));
-        });
+        for (int level : enchantments.values()) {
+            multiplier += level * perEnchantmentLevel;
+        }
 
-        return multiplier.get();
+        return multiplier;
     });
 
     public static final ValueModifier MAX_STACK = createModifier(Clavis.path("max_stack"), itemStack -> {

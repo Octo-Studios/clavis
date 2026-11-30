@@ -5,25 +5,21 @@ import it.hurts.shatterbyte.clavis.common.Clavis;
 import it.hurts.shatterbyte.clavis.common.ClavisClient;
 import it.hurts.shatterbyte.clavis.common.client.screen.LockpickingScreen;
 import it.hurts.shatterbyte.clavis.common.data.Lock;
-import it.hurts.octostudios.octolib.module.network.Packet;
+import it.hurts.shatterbyte.clavis.common.octolib.module.network.Packet;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 
 public class OpenLockpickingPacket extends Packet {
-    public static final Type<OpenLockpickingPacket> TYPE =
-            Packet.createType(Clavis.MOD_ID, "lockpicking_packet");
-    public static final StreamCodec<RegistryFriendlyByteBuf, OpenLockpickingPacket> STREAM_CODEC =
-            Packet.createCodec(OpenLockpickingPacket::write, OpenLockpickingPacket::new);
+    public static final ResourceLocation ID = Packet.createId(Clavis.MOD_ID, "lockpicking_packet");
 
     BlockPos blockPos;
     Lock lock;
 
-    public OpenLockpickingPacket(RegistryFriendlyByteBuf buf) {
+    public OpenLockpickingPacket(FriendlyByteBuf buf) {
         this.blockPos = buf.readBlockPos();
         this.lock = buf.readJsonWithCodec(Lock.CODEC);
     }
@@ -33,7 +29,8 @@ public class OpenLockpickingPacket extends Packet {
         this.lock = lock;
     }
     
-    public void write(RegistryFriendlyByteBuf buf) {
+    @Override
+    public void write(FriendlyByteBuf buf) {
         buf.writeBlockPos(blockPos);
         buf.writeJsonWithCodec(Lock.CODEC, lock);
     }
@@ -49,7 +46,7 @@ public class OpenLockpickingPacket extends Packet {
     }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public ResourceLocation getId() {
+        return ID;
     }
 }

@@ -1,9 +1,11 @@
 package it.hurts.shatterbyte.clavis.common;
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
 public class DummyLootrCompat implements LootrCompatProxy {
     @Override
@@ -24,5 +26,15 @@ public class DummyLootrCompat implements LootrCompatProxy {
     @Override
     public boolean isStateLootrBarrel(BlockState state) {
         return false;
+    }
+
+    @Override
+    public @Nullable ResourceLocation getLootTable(BlockEntity blockEntity) {
+        return null;
+    }
+
+    @Override
+    public long getLootSeed(BlockEntity blockEntity) {
+        return 0;
     }
 }

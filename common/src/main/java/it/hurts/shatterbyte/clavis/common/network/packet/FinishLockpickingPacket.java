@@ -4,26 +4,22 @@ import dev.architectury.networking.NetworkManager;
 import it.hurts.shatterbyte.clavis.common.Clavis;
 import it.hurts.shatterbyte.clavis.common.data.Lock;
 import it.hurts.shatterbyte.clavis.common.data.LootUtils;
-import it.hurts.octostudios.octolib.module.network.Packet;
+import it.hurts.shatterbyte.clavis.common.octolib.module.network.Packet;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 public class FinishLockpickingPacket extends Packet {
-    public static final Type<FinishLockpickingPacket> TYPE =
-            Packet.createType(Clavis.MOD_ID, "finish_lockpick");
-    public static final StreamCodec<RegistryFriendlyByteBuf, FinishLockpickingPacket> STREAM_CODEC =
-            Packet.createCodec(FinishLockpickingPacket::write, FinishLockpickingPacket::new);
+    public static final ResourceLocation ID = Packet.createId(Clavis.MOD_ID, "finish_lockpick");
 
     BlockPos blockPos;
     float quality;
     Lock lock;
     boolean hasLostTheGame;
 
-    public FinishLockpickingPacket(RegistryFriendlyByteBuf buf) {
+    public FinishLockpickingPacket(FriendlyByteBuf buf) {
         this.blockPos = buf.readBlockPos();
         this.lock = buf.readJsonWithCodec(Lock.CODEC);
         this.quality = buf.readFloat();
@@ -37,7 +33,8 @@ public class FinishLockpickingPacket extends Packet {
         this.hasLostTheGame = hasLostTheGame;
     }
 
-    public void write(RegistryFriendlyByteBuf buf) {
+    @Override
+    public void write(FriendlyByteBuf buf) {
         buf.writeBlockPos(blockPos);
         buf.writeJsonWithCodec(Lock.CODEC, lock);
         buf.writeFloat(quality);
@@ -57,7 +54,7 @@ public class FinishLockpickingPacket extends Packet {
     }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public ResourceLocation getId() {
+        return ID;
     }
 }

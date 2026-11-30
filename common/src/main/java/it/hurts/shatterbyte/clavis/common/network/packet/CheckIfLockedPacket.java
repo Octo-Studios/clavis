@@ -6,11 +6,10 @@ import it.hurts.shatterbyte.clavis.common.LockManager;
 import it.hurts.shatterbyte.clavis.common.data.Lock;
 import it.hurts.shatterbyte.clavis.common.data.LootUtils;
 import it.hurts.shatterbyte.clavis.common.registry.ItemRegistry;
-import it.hurts.octostudios.octolib.module.network.Packet;
+import it.hurts.shatterbyte.clavis.common.octolib.module.network.Packet;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -18,15 +17,12 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 
 public class CheckIfLockedPacket extends Packet {
-    public static final Type<CheckIfLockedPacket> TYPE =
-            Packet.createType(Clavis.MOD_ID, "check_locked");
-    public static final StreamCodec<RegistryFriendlyByteBuf, CheckIfLockedPacket> STREAM_CODEC =
-            Packet.createCodec(CheckIfLockedPacket::write, CheckIfLockedPacket::new);
+    public static final ResourceLocation ID = Packet.createId(Clavis.MOD_ID, "check_locked");
 
     BlockPos blockPos;
     InteractionHand hand;
 
-    public CheckIfLockedPacket(RegistryFriendlyByteBuf buf) {
+    public CheckIfLockedPacket(FriendlyByteBuf buf) {
         this.blockPos = buf.readBlockPos();
         this.hand = buf.readEnum(InteractionHand.class);
     }
@@ -36,7 +32,8 @@ public class CheckIfLockedPacket extends Packet {
         this.hand = hand;
     }
     
-    public void write(RegistryFriendlyByteBuf buf) {
+    @Override
+    public void write(FriendlyByteBuf buf) {
         buf.writeBlockPos(blockPos);
         buf.writeEnum(hand);
     }
@@ -51,16 +48,16 @@ public class CheckIfLockedPacket extends Packet {
 
         ItemStack itemInHand = player.getItemInHand(hand);
         if (itemInHand.is(ItemRegistry.LOCK_PICK.get())) {
-            LootUtils.unlockWithQuality(player.serverLevel(), player, blockPos, locks.getFirst(), Clavis.CONFIG.getStartingQuality());
+            LootUtils.unlockWithQuality(player.serverLevel(), player, blockPos, locks.get(0), Clavis.CONFIG.getStartingQuality());
             itemInHand.shrink(1);
             return;
         }
 
-        NetworkManager.sendToPlayer(player, new OpenLockpickingPacket(blockPos, locks.getFirst()));
+        Packet.sendToPlayer(player, new OpenLockpickingPacket(blockPos, locks.get(0)));
     }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+    public ResourceLocation getId() {
+        return ID;
     }
 }

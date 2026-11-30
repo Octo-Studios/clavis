@@ -7,14 +7,14 @@ import it.hurts.shatterbyte.clavis.common.client.screen.LockpickingScreen;
 import it.hurts.shatterbyte.clavis.common.client.screen.widget.AbstractMinigameWidget;
 import it.hurts.shatterbyte.clavis.common.client.screen.widget.RotatingParent;
 import it.hurts.shatterbyte.clavis.common.minigame.Minigame;
-import it.hurts.octostudios.octolib.OctoLibClient;
-import it.hurts.octostudios.octolib.client.animation.Tween;
-import it.hurts.octostudios.octolib.client.animation.easing.EaseType;
-import it.hurts.octostudios.octolib.client.animation.easing.TransitionType;
-import it.hurts.octostudios.octolib.client.particle.ExtendedUIParticle;
-import it.hurts.octostudios.octolib.client.particle.UIParticle;
-import it.hurts.octostudios.octolib.util.OctoColor;
-import it.hurts.octostudios.octolib.util.VectorUtils;
+import it.hurts.shatterbyte.clavis.common.octolib.OctoLibClient;
+import it.hurts.shatterbyte.clavis.common.octolib.client.animation.Tween;
+import it.hurts.shatterbyte.clavis.common.octolib.client.animation.easing.EaseType;
+import it.hurts.shatterbyte.clavis.common.octolib.client.animation.easing.TransitionType;
+import it.hurts.shatterbyte.clavis.common.octolib.client.particle.ExtendedUIParticle;
+import it.hurts.shatterbyte.clavis.common.octolib.client.particle.UIParticle;
+import it.hurts.shatterbyte.clavis.common.octolib.util.OctoColor;
+import it.hurts.shatterbyte.clavis.common.octolib.util.VectorUtils;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.client.Minecraft;
@@ -131,7 +131,7 @@ public class GearMechanismWidget extends AbstractMinigameWidget<RotatingParent<L
         this.arrowTween.kill();
         this.arrowTween = Tween.create();
         this.arrowTween.tweenInterval(0.25f);
-        this.arrowTween.tweenRunnable(() -> this.children.forEach(rotating -> rotating.children.getFirst().disappear()));
+        this.arrowTween.tweenRunnable(() -> this.children.forEach(rotating -> rotating.children.get(0).disappear()));
         this.arrowTween.tweenMethod(this::setArrowSpeed, this.arrowSpeed, 0f, 0.75f);
         this.arrowTween.tweenRunnable(() -> this.screen.finish(false));
         this.arrowTween.start();
@@ -247,8 +247,8 @@ public class GearMechanismWidget extends AbstractMinigameWidget<RotatingParent<L
 
     public boolean areAllPinsActive() {
         return this.children.stream()
-                .filter(rotating -> !(rotating.children.getFirst() instanceof FakePinWidget))
-                .allMatch(rotating -> rotating.children.getFirst().active);
+                .filter(rotating -> !(rotating.children.get(0) instanceof FakePinWidget))
+                .allMatch(rotating -> rotating.children.get(0).active);
     }
 
     public boolean unlockPin(float arrowAngle) {
@@ -261,7 +261,7 @@ public class GearMechanismWidget extends AbstractMinigameWidget<RotatingParent<L
             return false;
         }
 
-        boolean result = optional.get().children.getFirst().activate();
+        boolean result = optional.get().children.get(0).activate();
 
         if (result) {
             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.5f));
@@ -311,8 +311,8 @@ public class GearMechanismWidget extends AbstractMinigameWidget<RotatingParent<L
 
     public void deactivateAllPins() {
         this.children().forEach(child -> {
-            if (!(child.children.getFirst() instanceof FakePinWidget)) {
-                child.children.getFirst().deactivate();
+            if (!(child.children.get(0) instanceof FakePinWidget)) {
+                child.children.get(0).deactivate();
             }
         });
     }

@@ -1,7 +1,7 @@
 package it.hurts.shatterbyte.clavis.common.client.particle;
 
-import it.hurts.octostudios.octolib.client.particle.ExtendedUIParticle;
-import it.hurts.octostudios.octolib.util.OctoColor;
+import it.hurts.shatterbyte.clavis.common.octolib.client.particle.ExtendedUIParticle;
+import it.hurts.shatterbyte.clavis.common.octolib.util.OctoColor;
 import it.hurts.shatterbyte.clavis.common.client.screen.LockpickingScreen;
 import org.joml.Vector2d;
 import org.joml.Vector2f;

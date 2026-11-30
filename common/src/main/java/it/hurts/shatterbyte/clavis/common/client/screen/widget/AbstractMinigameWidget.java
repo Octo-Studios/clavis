@@ -1,6 +1,6 @@
 package it.hurts.shatterbyte.clavis.common.client.screen.widget;
 
-import it.hurts.octostudios.octolib.client.screen.widget.HasRenderMatrix;
+import it.hurts.shatterbyte.clavis.common.octolib.client.screen.widget.HasRenderMatrix;
 import it.hurts.shatterbyte.clavis.common.client.screen.LockpickingScreen;
 import it.hurts.shatterbyte.clavis.common.minigame.Minigame;
 import lombok.Getter;
@@ -55,11 +55,11 @@ public abstract class AbstractMinigameWidget<T extends GuiEventListener> extends
     @Override
     protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         this.setMatrix(new Matrix4f(guiGraphics.pose().last().pose()));
-        children.reversed().forEach(child -> {
-            if (child instanceof Renderable renderable) {
+        for (int i = children.size() - 1; i >= 0; i--) {
+            if (children.get(i) instanceof Renderable renderable) {
                 renderable.render(guiGraphics, mouseX, mouseY, partialTick);
             }
-        });
+        }
     }
 
     @Override

@@ -2,10 +2,10 @@ package it.hurts.shatterbyte.clavis.common.client.screen.widget.magma;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
-import it.hurts.octostudios.octolib.client.animation.Tween;
-import it.hurts.octostudios.octolib.client.animation.easing.EaseType;
-import it.hurts.octostudios.octolib.client.animation.easing.TransitionType;
-import it.hurts.octostudios.octolib.util.OctoColor;
+import it.hurts.shatterbyte.clavis.common.octolib.client.animation.Tween;
+import it.hurts.shatterbyte.clavis.common.octolib.client.animation.easing.EaseType;
+import it.hurts.shatterbyte.clavis.common.octolib.client.animation.easing.TransitionType;
+import it.hurts.shatterbyte.clavis.common.octolib.util.OctoColor;
 import it.hurts.shatterbyte.clavis.common.Clavis;
 import it.hurts.shatterbyte.clavis.common.client.screen.LockpickingScreen;
 import it.hurts.shatterbyte.clavis.common.client.screen.widget.AbstractMinigameWidget;
@@ -241,7 +241,7 @@ public class MagmaWheelWidget extends AbstractMinigameWidget<RotatingParent<Fire
         }
 
         Vector2d pos = this.getClampedMousePos(realMousePos.x, realMousePos.y, center);
-        float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        float partialTick = Minecraft.getInstance().getFrameTime();
 
         for (RotatingParent<FireballWidget, MagmaWheelWidget> ring : this.children) {
             for (FireballWidget fireball : ring.children) {

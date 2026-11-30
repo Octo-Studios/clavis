@@ -1,13 +1,14 @@
 package it.hurts.shatterbyte.clavis.common;
 
 import dev.architectury.event.events.client.ClientPlayerEvent;
-import dev.architectury.networking.NetworkManager;
+import it.hurts.shatterbyte.clavis.common.octolib.module.network.Packet;
 import it.hurts.shatterbyte.clavis.common.client.ClientMinigameTypeRegistry;
 import it.hurts.shatterbyte.clavis.common.client.render.LockWorldRenderer;
 import it.hurts.shatterbyte.clavis.common.client.screen.LockpickingScreen;
 import it.hurts.shatterbyte.clavis.common.data.Lock;
 import it.hurts.shatterbyte.clavis.common.minigame.rule.Rule;
 import it.hurts.shatterbyte.clavis.common.network.packet.LockRequestPacket;
+import it.hurts.shatterbyte.clavis.common.octolib.OctoLibClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -22,6 +23,9 @@ public class ClavisClient {
     public static final Map<Lock, LockpickingScreen> SCREEN_CACHE = new HashMap<>();
 
     public static void init() {
+        // Tween thread etc. from the OctoLib 0.6.x backport (OctoLib 0.5.x on 1.20.1 doesn't have it)
+        OctoLibClient.init();
+
         ClientMinigameTypeRegistry.init();
         Rule.registerAll();
 
@@ -44,6 +48,6 @@ public class ClavisClient {
     }
 
     public static void onLoadChunk(ClientLevel level, LevelChunk levelChunk) {
-        NetworkManager.sendToServer(new LockRequestPacket(levelChunk.getPos()));
+        Packet.sendToServer(new LockRequestPacket(levelChunk.getPos()));
     }
 }

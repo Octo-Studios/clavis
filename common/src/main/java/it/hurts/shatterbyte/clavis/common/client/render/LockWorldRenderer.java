@@ -11,7 +11,6 @@ import it.hurts.shatterbyte.clavis.common.data.Lock;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -58,7 +57,7 @@ public class LockWorldRenderer {
                     .setTextureState(new RenderStateShard.TextureStateShard(LockModel.getTexture(minigameType), false, false))
                     .createCompositeState(false));
 
-    private static final ResourceLocation CHAIN_TEXTURE = ResourceLocation.withDefaultNamespace("textures/block/chain.png");
+    private static final ResourceLocation CHAIN_TEXTURE = new ResourceLocation("textures/block/chain.png");
     public static final RenderType CHAIN_TYPE = RenderType.entityCutoutNoCull(CHAIN_TEXTURE);
 
     public static final Set<Lock> FOR_RENDERING = new HashSet<>();
@@ -89,7 +88,7 @@ public class LockWorldRenderer {
         }
     }
 
-    public static void render(Camera camera, Matrix4f modelViewMatrix, PoseStack poseStack, DeltaTracker partialTick, MultiBufferSource multiBufferSource, ClientLevel level, Frustum frustum) {
+    public static void render(Camera camera, Matrix4f projectionMatrix, PoseStack poseStack, float partialTick, MultiBufferSource multiBufferSource, ClientLevel level, Frustum frustum) {
         if (FOR_RENDERING.isEmpty()) return;
 
         List<LockRenderData> dataList = FOR_RENDERING.stream().filter(lock -> {
@@ -107,8 +106,8 @@ public class LockWorldRenderer {
                 VoxelShape shape = level.getBlockState(blockPos).getShape(level, blockPos);
                 if (!shape.isEmpty()) {
                     AABB bounds = shape.bounds();
-                    min = bounds.getMinPosition().add(Vec3.atLowerCornerOf(blockPos));
-                    max = bounds.getMaxPosition().add(Vec3.atLowerCornerOf(blockPos));
+                    min = new Vec3(bounds.minX, bounds.minY, bounds.minZ).add(Vec3.atLowerCornerOf(blockPos));
+                    max = new Vec3(bounds.maxX, bounds.maxY, bounds.maxZ).add(Vec3.atLowerCornerOf(blockPos));
                 }
             }
 
@@ -119,7 +118,7 @@ public class LockWorldRenderer {
             int block = level.getBrightness(LightLayer.BLOCK, pos);
             int light = LightTexture.pack(block, sky);
             float hash = (new Random(lock.getSeed()).nextFloat() * (float) Math.PI);
-            float ticks = (level.getGameTime() + partialTick.getGameTimeDeltaPartialTick(true)) / 10f + hash;
+            float ticks = (level.getGameTime() + partialTick) / 10f + hash;
 
             VoxelShape atLockPos = level.getBlockState(pos).getShape(level, pos);
             AABB lockAABB = new AABB(center, center).inflate(0.25,0.5,0.25);
@@ -169,8 +168,8 @@ public class LockWorldRenderer {
         Quaternionf zRot = Axis.ZN.rotationDegrees(90f);
         VertexConsumer chainBuf = multiBufferSource.getBuffer(CHAIN_TYPE);
         for (LockRenderData data : dataList) {
-            Vec3 min = data.renderBox.getMinPosition().subtract(camPos);
-            Vec3 max = data.renderBox.getMaxPosition().subtract(camPos);
+            Vec3 min = new Vec3(data.renderBox.minX, data.renderBox.minY, data.renderBox.minZ).subtract(camPos);
+            Vec3 max = new Vec3(data.renderBox.maxX, data.renderBox.maxY, data.renderBox.maxZ).subtract(camPos);
             float yLen = (float) (max.y - min.y) + f * 2f;
             float xLen = (float) (max.x - min.x) + f * 2f;
             float zLen = (float) (max.z - min.z) + f * 2f;
@@ -215,10 +214,10 @@ public class LockWorldRenderer {
         Vector3f nZ = new Vector3f(0, 0, 1);
         normalMatrix.transform(nZ);
 
-        consumer.addVertex(matrix, 0, 0, 0).setColor(1f, 1f, 1f, 1f).setUv(0, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nZ.x, nZ.y, nZ.z);
-        consumer.addVertex(matrix, 0, length, 0).setColor(1f, 1f, 1f, 1f).setUv(0, length).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nZ.x, nZ.y, nZ.z);
-        consumer.addVertex(matrix, width, length, 0).setColor(1f, 1f, 1f, 1f).setUv(width, length).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nZ.x, nZ.y, nZ.z);
-        consumer.addVertex(matrix, width, 0, 0).setColor(1f, 1f, 1f, 1f).setUv(width, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nZ.x, nZ.y, nZ.z);
+        consumer.vertex(matrix, 0, 0, 0).color(1f, 1f, 1f, 1f).uv(0, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nZ.x, nZ.y, nZ.z).endVertex();
+        consumer.vertex(matrix, 0, length, 0).color(1f, 1f, 1f, 1f).uv(0, length).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nZ.x, nZ.y, nZ.z).endVertex();
+        consumer.vertex(matrix, width, length, 0).color(1f, 1f, 1f, 1f).uv(width, length).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nZ.x, nZ.y, nZ.z).endVertex();
+        consumer.vertex(matrix, width, 0, 0).color(1f, 1f, 1f, 1f).uv(width, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nZ.x, nZ.y, nZ.z).endVertex();
         poseStack.popPose();
 
         poseStack.pushPose();
@@ -228,10 +227,10 @@ public class LockWorldRenderer {
         Vector3f nX = new Vector3f(1, 0, 0);
         normalMatrix.transform(nX);
 
-        consumer.addVertex(matrix, 0, 0, 0).setColor(1f, 1f, 1f, 1f).setUv(width, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nX.x, nX.y, nX.z);
-        consumer.addVertex(matrix, 0, length, 0).setColor(1f, 1f, 1f, 1f).setUv(width, length).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nX.x, nX.y, nX.z);
-        consumer.addVertex(matrix, 0, length, width).setColor(1f, 1f, 1f, 1f).setUv(width * 2, length).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nX.x, nX.y, nX.z);
-        consumer.addVertex(matrix, 0, 0, width).setColor(1f, 1f, 1f, 1f).setUv(width * 2, 0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nX.x, nX.y, nX.z);
+        consumer.vertex(matrix, 0, 0, 0).color(1f, 1f, 1f, 1f).uv(width, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nX.x, nX.y, nX.z).endVertex();
+        consumer.vertex(matrix, 0, length, 0).color(1f, 1f, 1f, 1f).uv(width, length).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nX.x, nX.y, nX.z).endVertex();
+        consumer.vertex(matrix, 0, length, width).color(1f, 1f, 1f, 1f).uv(width * 2, length).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nX.x, nX.y, nX.z).endVertex();
+        consumer.vertex(matrix, 0, 0, width).color(1f, 1f, 1f, 1f).uv(width * 2, 0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nX.x, nX.y, nX.z).endVertex();
         poseStack.popPose();
 
         poseStack.popPose();

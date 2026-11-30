@@ -1,8 +1,8 @@
 package it.hurts.shatterbyte.clavis.common.client.screen.widget.mirror;
 
-import it.hurts.octostudios.octolib.client.animation.Tween;
-import it.hurts.octostudios.octolib.client.animation.easing.EaseType;
-import it.hurts.octostudios.octolib.client.animation.easing.TransitionType;
+import it.hurts.shatterbyte.clavis.common.octolib.client.animation.Tween;
+import it.hurts.shatterbyte.clavis.common.octolib.client.animation.easing.EaseType;
+import it.hurts.shatterbyte.clavis.common.octolib.client.animation.easing.TransitionType;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.sounds.SoundEvents;

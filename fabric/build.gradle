@@ -32,8 +32,9 @@ dependencies {
 
     modImplementation "dev.architectury:architectury-fabric:$rootProject.architectury_api_version"
 
-    modImplementation "it.hurts.octostudios.octolib:octolib-fabric:$rootProject.octolib_version"
-    modImplementation "noobanidus.mods.lootr:lootr-fabric:1.21-1.10.35.96"
+    modImplementation("maven.modrinth:shatterbyte-lib:$rootProject.octolib_fabric_modrinth_id") { transitive = false }
+    // Lootr (Fabric port, net.zestyblaze.lootr) - optional compat, compile only
+    modCompileOnly("maven.modrinth:lootr:$rootProject.lootr_fabric_modrinth_id") { transitive = false }
 
     common(project(path: ':common', configuration: 'namedElements')) { transitive false }
     shadowBundle project(path: ':common', configuration: 'transformProductionFabric')

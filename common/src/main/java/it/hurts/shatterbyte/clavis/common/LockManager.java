@@ -1,6 +1,6 @@
 package it.hurts.shatterbyte.clavis.common;
 
-import dev.architectury.networking.NetworkManager;
+import it.hurts.shatterbyte.clavis.common.octolib.module.network.Packet;
 import dev.architectury.platform.Platform;
 import it.hurts.shatterbyte.clavis.common.client.render.LockWorldRenderer;
 import it.hurts.shatterbyte.clavis.common.data.ClavisSavedData;
@@ -49,7 +49,7 @@ public class LockManager {
                 .computeIfAbsent(player.getUUID(), uuid -> new ArrayList<>())
                 .add(lock.getUuid());
 
-        NetworkManager.sendToPlayer(player, new RemoveLockPacket(lock));
+        Packet.sendToPlayer(player, new RemoveLockPacket(lock));
     }
 
     public static List<Lock> getLocksAt(ServerLevel level, @Nullable ServerPlayer player, ChunkPos pos) {

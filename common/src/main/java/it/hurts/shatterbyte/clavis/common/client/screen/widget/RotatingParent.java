@@ -1,8 +1,8 @@
 package it.hurts.shatterbyte.clavis.common.client.screen.widget;
 
 import com.mojang.math.Axis;
-import it.hurts.octostudios.octolib.client.screen.widget.Child;
-import it.hurts.octostudios.octolib.client.screen.widget.HasRenderMatrix;
+import it.hurts.shatterbyte.clavis.common.octolib.client.screen.widget.Child;
+import it.hurts.shatterbyte.clavis.common.octolib.client.screen.widget.HasRenderMatrix;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.client.gui.GuiGraphics;

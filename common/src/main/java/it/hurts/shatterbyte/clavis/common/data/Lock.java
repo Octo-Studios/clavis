@@ -40,7 +40,7 @@ public class Lock {
 
     public ResourceLocation getType(Level level) {
         return type.equals(Lock.DEFAULT) ?
-                ResourceLocation.parse(Clavis.CONFIG.getMinigameType().getOrDefault(level.dimension().location().toString(), "clavis:gear")) :
+                new ResourceLocation(Clavis.CONFIG.getMinigameType().getOrDefault(level.dimension().location().toString(), "clavis:gear")) :
                 type;
     }
 

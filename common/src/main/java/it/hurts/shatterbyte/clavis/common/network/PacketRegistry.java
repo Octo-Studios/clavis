@@ -1,16 +1,16 @@
 package it.hurts.shatterbyte.clavis.common.network;
 
-import it.hurts.octostudios.octolib.module.network.OctolibNetwork;
 import it.hurts.shatterbyte.clavis.common.network.packet.*;
+import it.hurts.shatterbyte.clavis.common.octolib.module.network.Packet;
 
 public class PacketRegistry {
     public static void register() {
-        OctolibNetwork.registerS2C(OpenLockpickingPacket.TYPE, OpenLockpickingPacket.STREAM_CODEC, OpenLockpickingPacket::handle);
-        OctolibNetwork.registerC2S(FinishLockpickingPacket.TYPE, FinishLockpickingPacket.STREAM_CODEC, FinishLockpickingPacket::handle);
-        OctolibNetwork.registerC2S(LockRequestPacket.TYPE, LockRequestPacket.STREAM_CODEC, LockRequestPacket::handle);
-        OctolibNetwork.registerS2C(ReceiveLocksForRenderingPacket.TYPE, ReceiveLocksForRenderingPacket.STREAM_CODEC, ReceiveLocksForRenderingPacket::handle);
-        OctolibNetwork.registerS2C(RemoveLockPacket.TYPE, RemoveLockPacket.STREAM_CODEC, RemoveLockPacket::handle);
-        OctolibNetwork.registerS2C(AddLockPacket.TYPE, AddLockPacket.STREAM_CODEC, AddLockPacket::handle);
-        OctolibNetwork.registerC2S(CheckIfLockedPacket.TYPE, CheckIfLockedPacket.STREAM_CODEC, CheckIfLockedPacket::handle);
+        Packet.registerS2C(OpenLockpickingPacket.ID, OpenLockpickingPacket::new);
+        Packet.registerC2S(FinishLockpickingPacket.ID, FinishLockpickingPacket::new);
+        Packet.registerC2S(LockRequestPacket.ID, LockRequestPacket::new);
+        Packet.registerS2C(ReceiveLocksForRenderingPacket.ID, ReceiveLocksForRenderingPacket::new);
+        Packet.registerS2C(RemoveLockPacket.ID, RemoveLockPacket::new);
+        Packet.registerS2C(AddLockPacket.ID, AddLockPacket::new);
+        Packet.registerC2S(CheckIfLockedPacket.ID, CheckIfLockedPacket::new);
     }
 }

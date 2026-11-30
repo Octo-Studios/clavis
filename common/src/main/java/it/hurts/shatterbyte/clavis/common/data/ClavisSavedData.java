@@ -3,14 +3,13 @@ package it.hurts.shatterbyte.clavis.common.data;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import com.mojang.serialization.DataResult;
-import dev.architectury.networking.NetworkManager;
+import it.hurts.shatterbyte.clavis.common.octolib.module.network.Packet;
 import it.hurts.shatterbyte.clavis.common.Clavis;
 import it.hurts.shatterbyte.clavis.common.client.render.LockWorldRenderer;
 import it.hurts.shatterbyte.clavis.common.network.packet.AddLockPacket;
 import it.hurts.shatterbyte.clavis.common.network.packet.RemoveLockPacket;
 import it.hurts.octostudios.octolib.OctoLib;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -28,24 +27,19 @@ import java.util.Set;
 
 public class ClavisSavedData extends SavedData {
     private static final String DATA_NAME = "clavis_locks";
-    public static final SavedData.Factory<ClavisSavedData> FACTORY = new SavedData.Factory<>(
-            ClavisSavedData::new,
-            ClavisSavedData::load,
-            null
-    );
 
     private final CompoundTag dataTag = new CompoundTag();
     private final Set<Lock> locks = new HashSet<>();
     private final Multimap<ChunkPos, Lock> lockLookupMap = HashMultimap.create();
 
     public static ClavisSavedData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(FACTORY, DATA_NAME);
+        return level.getDataStorage().computeIfAbsent(ClavisSavedData::load, ClavisSavedData::new, DATA_NAME);
     }
 
     private ClavisSavedData() {}
 
     @Override
-    public @NotNull CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+    public @NotNull CompoundTag save(CompoundTag tag) {
         tag.merge(dataTag);
 
         DataResult<Tag> result = Lock.SET_CODEC.encodeStart(NbtOps.INSTANCE, locks);
@@ -56,7 +50,7 @@ public class ClavisSavedData extends SavedData {
         return tag;
     }
 
-    private static ClavisSavedData load(CompoundTag tag, HolderLookup.Provider registries) {
+    private static ClavisSavedData load(CompoundTag tag) {
         ClavisSavedData data = new ClavisSavedData();
         data.dataTag.merge(tag);
 
@@ -98,14 +92,12 @@ public class ClavisSavedData extends SavedData {
             for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
                 lockLookupMap.put(new ChunkPos(cx, cz), lock);
 
-                int finalCx = cx;
-                int finalCz = cz;
-                toSend.addAll(level.getPlayers(player -> player.getChunkTrackingView().contains(finalCx, finalCz)));
+                toSend.addAll(level.getChunkSource().chunkMap.getPlayers(new ChunkPos(cx, cz), false));
             }
         }
 
         if (!Clavis.CONFIG.isDisableLockRendering()) {
-            NetworkManager.sendToPlayers(toSend, new AddLockPacket(lock));
+            Packet.sendToPlayers(toSend, new AddLockPacket(lock));
         }
 
         this.setDirty();
@@ -125,13 +117,11 @@ public class ClavisSavedData extends SavedData {
             for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
                 lockLookupMap.remove(new ChunkPos(cx, cz), lock);
 
-                int finalCx = cx;
-                int finalCz = cz;
-                toSend.addAll(level.getPlayers(player -> player.getChunkTrackingView().contains(finalCx, finalCz)));
+                toSend.addAll(level.getChunkSource().chunkMap.getPlayers(new ChunkPos(cx, cz), false));
             }
         }
 
-        NetworkManager.sendToPlayers(toSend, new RemoveLockPacket(lock));
+        Packet.sendToPlayers(toSend, new RemoveLockPacket(lock));
 
         this.setDirty();
     }

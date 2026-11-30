@@ -2,11 +2,11 @@ package it.hurts.shatterbyte.clavis.common.client.screen.widget.mirror;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
-import it.hurts.octostudios.octolib.client.animation.Tween;
-import it.hurts.octostudios.octolib.client.animation.easing.EaseType;
-import it.hurts.octostudios.octolib.client.animation.easing.TransitionType;
-import it.hurts.octostudios.octolib.client.particle.UIParticle;
-import it.hurts.octostudios.octolib.client.screen.widget.Child;
+import it.hurts.shatterbyte.clavis.common.octolib.client.animation.Tween;
+import it.hurts.shatterbyte.clavis.common.octolib.client.animation.easing.EaseType;
+import it.hurts.shatterbyte.clavis.common.octolib.client.animation.easing.TransitionType;
+import it.hurts.shatterbyte.clavis.common.octolib.client.particle.UIParticle;
+import it.hurts.shatterbyte.clavis.common.octolib.client.screen.widget.Child;
 import it.hurts.shatterbyte.clavis.common.Clavis;
 import it.hurts.shatterbyte.clavis.common.client.particle.MeteorPartUIParticle;
 import it.hurts.shatterbyte.clavis.common.registry.SoundEventRegistry;
@@ -76,7 +76,7 @@ public class MeteorWidget extends AbstractWidget implements Child<MirrorWidget>,
     @Override
     protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         Vector2i parentPos = this.getParentPosition();
-        float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        float partial = Minecraft.getInstance().getFrameTime();
 
         //guiGraphics.renderOutline(this.getX(), this.getY(), this.width, this.height, 0xffff0000);
 
@@ -114,7 +114,7 @@ public class MeteorWidget extends AbstractWidget implements Child<MirrorWidget>,
 
     @Override
     public void playDownSound(SoundManager handler) {
-        handler.play(SimpleSoundInstance.forUI(SoundEvents.GENERIC_EXPLODE.value(), 1.33f, 0.25f));
+        handler.play(SimpleSoundInstance.forUI(SoundEvents.GENERIC_EXPLODE, 1.33f, 0.25f));
         handler.play(SimpleSoundInstance.forUI(SoundEventRegistry.METEOR_SMASH.get(), 0.66f, 1.25f));
     }
 

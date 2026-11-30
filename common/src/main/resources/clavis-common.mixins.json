@@ -2,7 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "it.hurts.shatterbyte.clavis.common.mixin",
-  "compatibilityLevel": "JAVA_8",
+  "compatibilityLevel": "JAVA_17",
   "mixins": [
     "ArgumentTypesAccessor",
     "BlockMixin",
@@ -14,11 +14,16 @@
     "LootTableAccessor",
     "LootTableMixin",
     "PistonBaseBlockMixin",
+    "RandomizableContainerAccessor",
     "RandomizableContainerMixin"
   ],
   "client": [
     "MinecraftMixin",
-    "MouseHandlerAccessor"
+    "MouseHandlerAccessor",
+    "OctoAbstractWidgetAccessor",
+    "OctoAbstractWidgetMixin",
+    "OctoMinecraftMixin",
+    "OctoScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

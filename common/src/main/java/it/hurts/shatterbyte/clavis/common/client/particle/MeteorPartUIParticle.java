@@ -1,7 +1,7 @@
 package it.hurts.shatterbyte.clavis.common.client.particle;
 
 import it.hurts.shatterbyte.clavis.common.Clavis;
-import it.hurts.octostudios.octolib.client.particle.ExtendedUIParticle;
+import it.hurts.shatterbyte.clavis.common.octolib.client.particle.ExtendedUIParticle;
 import net.minecraft.util.Mth;
 import org.joml.Vector2f;
 

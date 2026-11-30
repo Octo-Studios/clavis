@@ -1,7 +1,7 @@
 package it.hurts.shatterbyte.clavis.common.client.screen.widget.magma;
 
-import it.hurts.octostudios.octolib.client.particle.UIParticle;
-import it.hurts.octostudios.octolib.client.screen.widget.Child;
+import it.hurts.shatterbyte.clavis.common.octolib.client.particle.UIParticle;
+import it.hurts.shatterbyte.clavis.common.octolib.client.screen.widget.Child;
 import it.hurts.shatterbyte.clavis.common.client.particle.MeteorPartUIParticle;
 import it.hurts.shatterbyte.clavis.common.client.particle.ShockwaveUIParticle;
 import it.hurts.shatterbyte.clavis.common.client.screen.widget.RotatingParent;
@@ -47,7 +47,7 @@ public class FireballWidget extends AbstractWidget implements Child<RotatingPare
 
         this.blownUp = true;
 
-        float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        float partialTick = Minecraft.getInstance().getFrameTime();
         Vector2d center = this.getCenterPos(partialTick);
 
         if (this.parent.getParent() instanceof MagmaWheelWidget wheel) {
@@ -68,7 +68,7 @@ public class FireballWidget extends AbstractWidget implements Child<RotatingPare
             }
         }
 
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.GENERIC_EXPLODE.value(), 0.75f, 1.35f));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.GENERIC_EXPLODE, 0.75f, 1.35f));
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.FIRE_EXTINGUISH, 0.9f, 1.4f));
     }
 
@@ -91,7 +91,7 @@ public class FireballWidget extends AbstractWidget implements Child<RotatingPare
             return;
         }
 
-        Vector2d center = this.getCenterPos(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
+        Vector2d center = this.getCenterPos(Minecraft.getInstance().getFrameTime());
 
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(center.x, center.y, 0);
